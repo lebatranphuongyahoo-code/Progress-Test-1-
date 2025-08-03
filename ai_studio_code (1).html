@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Test 1 (Units 1-21) - Complete Version</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --success-color: #27ae60;
+            --danger-color: #c0392b;
+            --background-color: #ecf0f1;
+            --surface-color: #ffffff;
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --border-color: #bdc3c7;
+            --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.7;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background-color: var(--surface-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        header {
+            background-image: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 2.5rem;
+            text-align: center;
+        }
+        header h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        header p { font-size: 1.1rem; opacity: 0.9; }
+        main { padding: 2.5rem; }
+        .part {
+            margin-bottom: 3rem;
+            border-bottom: 2px dashed #dfe4ea;
+            padding-bottom: 2rem;
+        }
+        .part:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .part-header { display: flex; align-items: center; margin-bottom: 2rem; }
+        .part-header .part-id {
+            background-color: var(--primary-color);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-right: 1.2rem;
+            transform: rotate(-5deg);
+        }
+        .part-header .part-instruction { font-weight: 500; font-size: 1.3rem; }
+        .question { margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 1rem; font-size: 1.05rem; }
+        .question-number {
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            color: var(--primary-color);
+            min-width: 25px;
+            padding-top: 0.3rem;
+        }
+        .question-content { flex-grow: 1; }
+        .fill-in-input, select {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            font-size: 1rem;
+            font-family: 'Roboto', sans-serif;
+            transition: all 0.3s ease;
+        }
+        .fill-in-input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.2);
+        }
+        s { color: var(--danger-color); text-decoration-thickness: 2px; }
+        
+        /* Feedback styles */
+        .feedback { font-weight: 700; font-size: 0.95rem; opacity: 0; transition: opacity 0.4s ease; margin-left: 0.5rem;}
+        .feedback.visible { opacity: 1; }
+        .feedback.correct { color: var(--success-color); }
+        .feedback.incorrect { color: var(--danger-color); }
+        .fill-in-input.correct-input, select.correct-input { border-color: var(--success-color); }
+        .fill-in-input.incorrect-input, select.incorrect-input { border-color: var(--danger-color); }
+        label.correct-label { font-weight: 700; color: var(--success-color); }
+        label.incorrect-label { text-decoration: line-through; color: var(--danger-color); }
+        label.showing-answer { border: 2px solid var(--success-color); background-color: #e8f8ef; padding: 0.5rem; border-radius: 8px; }
+
+        /* Controls */
+        .controls { padding: 2rem; background-color: #f8fafc; display: flex; justify-content: center; align-items: center; gap: 1.5rem; position: sticky; bottom: 0; }
+        .control-button {
+            padding: 1rem 2.5rem;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        #checkBtn { background-color: var(--primary-color); }
+        #checkBtn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4); }
+        #resetBtn { background-color: var(--text-secondary); }
+        #resetBtn:hover { background-color: var(--danger-color); transform: translateY(-3px) scale(1.05); }
+        
+        .results-bar {
+            padding: 1rem 2rem;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: none;
+        }
+        .results-bar.success { background-color: #d4edda; color: #155724;}
+        .results-bar.fail { background-color: #f8d7da; color: #721c24;}
+        
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .question { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .controls { flex-direction: column; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Progress Test 1</h1>
+            <p>Units 1-21 (Complete 90-Question Version)</p>
+        </header>
+
+        <div id="results-bar" class="results-bar"></div>
+        
+        <main id="quiz-container">
+            <!-- Questions will be dynamically injected -->
+        </main>
+        
+        <div class="controls">
+            <button id="checkBtn" class="control-button">Kiểm tra đáp án</button>
+            <button id="resetBtn" class="control-button">Làm lại từ đầu</button>
+        </div>
+    </div>
+
+<script>
+    const quizData = {
+        A: {
+            title: "Choose the correct answer.", points: 1,
+            questions: [
+                { id: 1, text: "When you get to your ..... , you have to show your ticket to leave the station.", options: {A: "destination", B: "harbour", C: "souvenir", D: "passport"}, answer: "A" },
+                { id: 2, text: "The airline ..... flies all over the world.", options: {A: "invests", B: "demands", C: "exports", D: "affords"}, answer: "C" },
+                { id: 3, text: "How do you ..... this word?", options: {A: "define", B: "mean", C: "state", D: "pronounce"}, answer: "D" },
+                { id: 4, text: "Dogs make very ..... pets. They'll always stay by your side.", options: {A: "honest", B: "precious", C: "loyal", D: "social"}, answer: "C" },
+                { id: 5, text: "Let's go for a swim as soon as we ..... the hotel.", options: {A: "get", B: "arrive", C: "reach", D: "meet"}, answer: "C" },
+                { id: 6, text: "You have to ..... or you won't understand the explanation.", options: {A: "concentrate", B: "connect", C: "consider", D: "involve"}, answer: "A" },
+                { id: 7, text: "You can often confuse the left and right brain ..... .", options: {A: "a property", B: "a link", C: "a platform", D: "a resort"}, answer: "C" },
+                { id: 8, text: "I owe ..... a lot of money to the bank, and I don't know if I can pay it back.", options: {A: "own", B: "obtain", C: "cost", D: "owe"}, answer: "D" },
+            ]
+        },
+        B: {
+            title: "Write one word in each gap.", points: 1,
+            questions: [
+                { id: 9, text: "Sometimes, scientists know what they {input} are looking for and they find it.", answer: "are"},
+                { id: 10, text: "At other times, things {input} who discovered by accident.", answer: "are"},
+                { id: 11, text: "Isaac Newton, {input} who was the first of all months to describe gravity, was sitting.", answer: "who"},
+                { id: 12, text: "{input} in his garden when he saw an apple fall from a tree.", answer: "in"},
+                { id: 13, text: "This made him think about why it had happened. It was {input} an important moment.", answer: "an"},
+                { id: 14, text: "Alexander Fleming discovered penicillin. He {input} could have missed it.", answer: "could"},
+                { id: 15, text: "This was the first antibiotic. It completely changed medicine. Fleming noticed some mould, {input} which was a type of fungus.", answer: "which"},
+                { id: 16, text: "He started growing on one of his experiments. He analysed it and realised that it had an important property. {input} in his experiment, he was able to kill bacteria.", answer: "in"},
+                { id: 17, text: "He was very careful, and if he {input} had been careless, the history of medicine would be different.", answer: "had"},
+                { id: 18, text: "Sometimes we need good luck for great discoveries. That's why we say you {input} would be lucky.", answer: "would"}
+            ]
+        },
+        C: {
+            title: "Complete each second sentence using the word given, so that it has a similar meaning. (2 marks per answer)", points: 2,
+            questions: [
+                { id: 19, pre: "My computer doesn't work, so I can't e-mail you. (<b>wrong</b>)<br>There's {input} my computer.", answer: "something wrong with" },
+                { id: 20, pre: "When we started our journey towards the mountains, the sun was shining. (<b>off</b>)<br>When we {input} towards the mountains, the sun was shining.", answer: "set off" },
+                { id: 21, pre: "Did you mention the plans for this weekend to Matt? (<b>talk</b>)<br>Did you {input} the plans for this weekend?", answer: "talk to Matt about" },
+                { id: 22, pre: "The mayor should build a new theatre in town. (<b>favour</b>)<br>I'm {input} building a new theatre in town.", answer: "in favour of" },
+                { id: 23, pre: "You lost Jill's camera and I think you should say you're sorry. (<b>apologise</b>)<br>I think you should {input} losing her camera.", answer: "apologise to Jill for" },
+                { id: 24, pre: "Lots of people participated in a swimming race. (<b>part</b>)<br>Lots of people {input} in a swimming race.", answer: "took part" },
+                { id: 25, pre: "Remove any mistakes you make using a rubber. (<b>rub</b>)<br>If you make any mistakes, {input} with a rubber.", answer: "rub them out" },
+                { id: 26, pre: "Please play your electric guitar more quietly! (<b>down</b>)<br>Please {input} your electric guitar!", answer: "turn down" },
+                { id: 27, pre: "How long has Alice been Tony's girlfriend? (<b>out</b>)<br>How long has Alice been {input} with Tony?", answer: "going out" },
+                { id: 28, pre: "When was the last time you heard from Nigel? (<b>contact</b>)<br>When was the last time you were {input} with Nigel?", answer: "in contact" }
+            ]
+        },
+        D: {
+            title: "Use the word given in capitals at the end of each line to form a word that fits in the gap.", points: 1,
+            text: "Here's some useful advice for top writers. First of all, it's much more difficult. You have to (29:COMMUNICATE) your ideas, and that can be tricky. When you're talking to a person, you can see if they understand. But how do you do that? The first thing you must think about is who you're writing to. What's their (30:CAREFUL)? The reader is always the most important thing. You should be. A letter to a friend is more like (31:DECISION) English than a report, so the words you use should be different. A letter is also very (32:PERSON) and so you can write about your feelings. Secondly, when you're writing, always make sure you think about what kind of thing you're writing. The language in a story, for example, should be very (33:SPOKEN). You're trying to entertain your reader, after all. The language in an article should be much more (34:EXPRESS). When you're writing a formal email asking for information, make sure the (35:INFORMATIVE) gives a general idea of the subject. It could be something like 'Request for information'. Each time you write, you have to make the best (36:INTRODUCE) of language. Finally, a great (37:CONCLUSION) can really impress your reader. Good writers think about their opinion, but they consider their reader more important. If you do that right, then there's nothing to stop you becoming a good writer! There are lots of (38:CHOOSE) to make to get better.",
+            answers: { 29: "communicate", 30: "decision", 31: "spoken", 32: "personality", 33: "expressive", 34: "informative", 35: "introduction", 36: "conclusion", 37: "choices", 38: "choices" }
+        },
+        E: {
+            title: "Write one word in each gap.", points: 1,
+            questions: [
+                { id: 39, text: "Could you translate this {input} German to English?", answer: "from"},
+                { id: 40, text: "I don't think I can cope {input} studying and having a job at the same time.", answer: "with"},
+                { id: 41, text: "Look out! That boy on the motorbike is going to crash {input} a car!", answer: "into"},
+                { id: 42, text: "My uncle asked me to help him translate a menu {input} English.", answer: "into"},
+                { id: 43, text: "I wasn't surprised {input} my cousin's phone bill - she's always on the phone.", answer: "by"},
+                { id: 44, text: "Did you know that our head teacher is married {input} an actress? I had no idea.", answer: "to"},
+                { id: 45, text: "This piece of land has been in our family for five centuries.", answer: "in"},
+                { id: 46, text: "I've always been interested {input} cooking and its history.", answer: "in"},
+                { id: 47, text: "What do you know {input} insects and spiders, like watching TV.", answer: "about"},
+                { id: 48, text: "Jessie seemed to be getting a bit bored {input} the game, so I suggested watching TV.", answer: "with"}
+            ]
+        },
+        F: {
+            title: "Match to make sentences.", points: 1,
+            questions: [
+                { id: 49, text: "He said he was going to take" }, { id: 50, text: "Is our plane going to" },
+                { id: 51, text: "Tell the two teams to break" }, { id: 52, text: "I hope we manage to find" },
+                { id: 53, text: "Please don't hang" }, { id: 54, text: "You should turn" },
+                { id: 55, text: "Our singer" }, { id: 56, text: "My grandmother brought" }
+            ],
+            options: { A: "on the radio and I might find another station?", B: "out who the mystery person is.", C: "up - they need to decide what to do.", D: "up on me. I haven't finished yet.", E: "us up while my parents were working.", F: "off, I held my dad's hand tightly.", G: "for the summer. Our first match is next week.", H: "up after more than twenty years together." },
+            answers: { 49: "F", 50: "A", 51: "C", 52: "B", 53: "D", 54: "G", 55: "H", 56: "E" }
+        },
+        G: {
+            title: "One word in each sentence is in the wrong form. Write the correct form.", points: 1,
+            questions: [
+                { id: 57, text: "It's true! Don't call me a <s>lie</s>. {input}", answer: "liar" },
+                { id: 58, text: "Stop it! I feel really <s>discomfortable</s> in your bedroom - this one is so comfortable! {input}", answer: "uncomfortable" },
+                { id: 59, text: "Thank you for speaking to me about that, I finally <s>forgave</s> Gemma for not inviting me. {input}", answer: "forgive" },
+                { id: 60, text: "You should try and get a good <s>educator</s> to help you find a good job. {input}", answer: "education" },
+                { id: 61, text: "The book is €10 and you have to pay €2 for <s>deliver</s>. {input}", answer: "delivery" },
+                { id: 62, text: "It's extremely <s>careful</s> to swim in that river. You could die. {input}", answer: "careless" },
+                { id: 63, text: "He used to be a music, but I don't play any instruments. {input}", answer: "musician" },
+                { id: 64, text: "Mum can speak five languages so she works as a <s>translate</s>. {input}", answer: "translator" },
+                { id: 65, text: "I had a great <s>child</s> and used to love learning about animals. {input}", answer: "childhood" },
+                { id: 66, text: "Do we have to <s>memory</s> all these words? {input}", answer: "memorise" }
+            ]
+        },
+        H: {
+            title: "Complete using the words in the box.", points: 1,
+            wordbox: ["chance", "common", "foot", "fun", "heart", "instance", "purpose", "schedule"],
+            questions: [
+                { id: 67, text: "Did you break the window on {input} or was it an accident?", answer: "purpose"},
+                { id: 68, text: "Our train was late so we had to get our feet set on our {input}.", answer: "schedule"},
+                { id: 69, text: "Our car broke down, so we had to go the rest of the way on {input}.", answer: "foot"},
+                { id: 70, text: "Do you know all the words of this song by {input}?", answer: "heart"},
+                { id: 71, text: "I knew I had a lot in {input} with Yiota the first time I met her.", answer: "common"},
+                { id: 72, text: "We ate all kinds of things on our holiday - for {input} snails!", answer: "instance"},
+                { id: 73, text: "I sing for {input} - I don't want to do it as a job.", answer: "fun"},
+                { id: 74, text: "I'd only planned to meet Wendy in London. It happened completely by {input}.", answer: "chance"}
+            ]
+        },
+        I: {
+            title: "Write one word in each gap.", points: 1,
+            questions: [
+                { id: 75, text: "Why won't this dog just go {input} and leave me alone?", answer: "away" },
+                { id: 76, text: "The new James Bond film is {input} in a dictionary.", answer: "out" },
+                { id: 77, text: "Look what I found! This book is over a hundred years old.", answer: "up"},
+                { id: 78, text: "I was trying to open the door when I pulled the handle {input}.", answer: "off" },
+                { id: 79, text: "I love reading your blog! What do you like to write?", answer: "out"},
+                { id: 80, text: "I was looking for something when I came {input} a very old picture of my dad.", answer: "across" },
+                { id: 81, text: "Put your things {input}. We have to go now!", answer: "up" },
+                { id: 82, text: "Did you really see an alien, or are you making it {input}?", answer: "up" }
+            ]
+        },
+        J: {
+            title: "Choose the correct answer.", points: 1,
+            questions: [
+                { id: 83, text: "What ..... when you saw the man?", options: { A: "have you done", B: "were you doing", C: "are you doing", D: "do you do" }, answer: "B"},
+                { id: 84, text: "We checked out ..... , the hotel investigated that illegal things, including a bomb. The police arrested us.", options: { A: "from the hotel", B: "of the hotel", C: "at a hotel", D: "to a hotel" }, answer: "B" },
+                { id: 85, text: "I hope we're staying ..... a good hotel this time!", options: { A: "at", B: "in", C: "on", D: "to" }, answer: "A"},
+                { id: 86, text: "I know London quite well because I ..... there.", options: { A: "have lived", B: "live", C: "am living", D: "was used to live" }, answer: "D"},
+                { id: 87, text: "My bike ..... !", options: { A: "has stolen", B: "has been stolen", C: "was stolen", D: "stole" }, answer: "B"},
+                { id: 88, text: "We moved to Spain five years ago. Since then I ..... for eight months. What can you do?", options: { A: "have been working", B: "work", C: "am working", D: "had worked" }, answer: "A"},
+                { id: 89, text: "I don't think I could borrow ..... water, please?", options: { A: "little", B: "few", C: "many", D: "much" }, answer: "D"},
+                { id: 90, text: "Let me know when Angus ..... from his holiday.", options: { A: "a return", B: "returned", C: "has returned", D: "returning" }, answer: "C" },
+            ]
+        }
+    };
+    
+    // Global variable to hold flattened question data for easy lookup.
+    const allQuestionsData = {};
+
+    function renderQuiz() {
+        const quizContainer = document.getElementById('quiz-container');
+        quizContainer.innerHTML = '';
+
+        Object.entries(quizData).forEach(([partKey, partData]) => {
+            const partElement = document.createElement('div');
+            partElement.className = 'part';
+            partElement.innerHTML = `<div class="part-header"><div class="part-id">${partKey}</div><p class="part-instruction">${partData.title}</p></div>`;
+
+            if(partData.wordbox) {
+                partElement.innerHTML += `<p><strong>Words:</strong> ${partData.wordbox.join(', ')}</p><br>`;
+            }
+            
+            if (partKey === 'D') { // Special Rendering for Paragraph-based Word Formation
+                const placeholderRegex = /(\d+):([A-Z]+)/g;
+                let processedText = partData.text.replace(placeholderRegex, (match, id, baseWord) => {
+                    allQuestionsData[id] = { answer: partData.answers[id], points: partData.points, type: 'text' };
+                    return `<span class="inline-question">
+                                (${id}) <input type="text" class="fill-in-input" id="q${id}" placeholder="${baseWord.toLowerCase()}" autocomplete="off" style="width:130px;">
+                                <span class="feedback" id="fb${id}"></span>
+                            </span>`;
+                });
+                partElement.innerHTML += `<div class="paragraph-exercise" style="line-height: 2.8;">${processedText}</div>`;
+            } else if (partKey === 'F') { // Special Rendering for Matching
+                const questionsList = document.createElement('div');
+                partData.questions.forEach(q => {
+                    allQuestionsData[q.id] = { ...q, answer: partData.answers[q.id], points: partData.points, type: 'select' };
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'question';
+                    
+                    const selectOptions = Object.keys(partData.options).map(optKey => `<option value="${optKey}">${optKey}</option>`).join('');
+                    
+                    questionDiv.innerHTML = `<span class="question-number">${q.id}</span>
+                                           <div class="question-content" style="display:flex; align-items:center; gap:1rem;">
+                                             <span>${q.text}</span>
+                                             <select class="fill-in-input" id="q${q.id}"><option value="">--</option>${selectOptions}</select>
+                                             <span class="feedback" id="fb${q.id}"></span>
+                                           </div>`;
+                    questionsList.appendChild(questionDiv);
+                });
+                partElement.appendChild(questionsList);
+                partElement.innerHTML += '<hr style="margin:2rem 0; border:1px dashed #eee;">' + Object.entries(partData.options).map(([k, v]) => `<b>${k}</b> ${v}<br>`).join('');
+            } else {
+                 partData.questions.forEach(q => {
+                    allQuestionsData[q.id] = { ...q, points: partData.points, type: q.options ? 'radio' : 'text' };
+                    const questionElement = document.createElement('div');
+                    questionElement.className = 'question';
+
+                    if (q.text && q.text.includes('{input}')) {
+                        const textWithInput = q.text.replace(/<s>(.*?)<\/s>/, '<s>$1</s>').replace('{input}', `<input type="text" class="fill-in-input" id="q${q.id}" autocomplete="off"> <span class="feedback" id="fb${q.id}"></span>`);
+                        questionElement.innerHTML = `<span class="question-number">${q.id}</span><div class="question-content">${textWithInput}</div>`;
+                    } else if (q.pre) {
+                        const textWithInput = q.pre.replace('{input}', `<input type="text" class="fill-in-input" id="q${q.id}" style="width: 100%; max-width: 400px;" autocomplete="off"> <span class="feedback" id="fb${q.id}"></span>`);
+                        questionElement.innerHTML = `<span class="question-number">${q.id}</span><div class="question-content">${textWithInput}</div>`;
+                    } else if (q.options) {
+                        let optionsHTML = '';
+                        for(const [optKey, optVal] of Object.entries(q.options)) {
+                            optionsHTML += `<div class="radio-option">
+                                    <label for="q${q.id}_${optKey}" id="lbl_q${q.id}_${optKey}">
+                                        <input type="radio" id="q${q.id}_${optKey}" name="q${q.id}" value="${optKey}">
+                                        ${optKey}. ${optVal}
+                                    </label>
+                                </div>`;
+                        }
+                        questionElement.innerHTML = `<span class="question-number">${q.id}</span>
+                            <div class="question-content">${q.text}<div class="radio-options" style="flex-direction:column;">${optionsHTML}</div></div>`;
+                    }
+                    partElement.appendChild(questionElement);
+                });
+            }
+            quizContainer.appendChild(partElement);
+        });
+
+        document.querySelectorAll('input, select').forEach(input => input.addEventListener('input', saveProgress));
+    }
+    
+    // Save/load/reset/check functions remain largely the same, but adapted to handle select
+    function saveProgress() {
+        const answers = {};
+        document.querySelectorAll('input[type=text], select').forEach(el => {
+            if(el.value) answers[el.id] = el.value;
+        });
+        document.querySelectorAll('input[type=radio]:checked').forEach(el => {
+             answers[el.name] = el.value;
+        });
+        localStorage.setItem('progress_test_1', JSON.stringify(answers));
+    }
+
+    function loadProgress() {
+        const answers = JSON.parse(localStorage.getItem('progress_test_1') || '{}');
+        for(const [id, value] of Object.entries(answers)) {
+            const textOrSelect = document.getElementById(id);
+            if(textOrSelect) { textOrSelect.value = value; }
+            else { // Radio
+                const radio = document.querySelector(`input[name="${id}"][value="${value}"]`);
+                if(radio) radio.checked = true;
+            }
+        }
+        if (localStorage.getItem('progress_test_1_checked')) {
+            checkAnswers();
+        }
+    }
+    
+    function checkAnswers() {
+        let totalScore = 0;
+        let correctCount = 0;
+
+        for (let i = 1; i <= 90; i++) {
+            const qData = allQuestionsData[i];
+            if (!qData) continue;
+            
+            const isTextOrSelect = qData.type === 'text' || qData.type === 'select';
+            const inputEl = document.getElementById(`q${i}`);
+            
+            if(inputEl) inputEl.disabled = true;
+
+            if (isTextOrSelect) {
+                const feedbackEl = document.getElementById(`fb${i}`);
+                const userInput = inputEl.value.trim().toLowerCase();
+                const correctAnswer = qData.answer.toLowerCase();
+                if (userInput === correctAnswer) {
+                    inputEl.classList.add('correct-input');
+                    totalScore += qData.points;
+                    correctCount++;
+                } else {
+                    inputEl.classList.add('incorrect-input');
+                    feedbackEl.textContent = `Đáp án: ${qData.answer}`;
+                    feedbackEl.className = 'feedback incorrect visible';
+                }
+            } else { // Radio buttons
+                const radios = document.getElementsByName(`q${i}`);
+                if (radios.length === 0) continue;
+
+                radios.forEach(radio => {
+                    radio.disabled = true;
+                    const label = document.getElementById(`lbl_${radio.id}`);
+                    if (radio.value === qData.answer) label.classList.add('showing-answer');
+                    if (radio.checked) {
+                        if (radio.value === qData.answer) {
+                            totalScore += qData.points; correctCount++;
+                        } else {
+                            label.classList.add('incorrect-label');
+                        }
+                    }
+                });
+            }
+        }
+        
+        const resultsBar = document.getElementById('results-bar');
+        resultsBar.innerHTML = `🎉 Bạn đã trả lời đúng <strong>${correctCount}/90</strong> câu. Tổng điểm: <strong>${totalScore} / 100</strong>`;
+        resultsBar.className = `results-bar ${totalScore >= 50 ? 'success' : 'fail'}`;
+        resultsBar.style.display = 'block';
+
+        localStorage.setItem('progress_test_1_checked', 'true');
+        document.getElementById('checkBtn').disabled = true;
+    }
+    
+    function resetQuiz() {
+        localStorage.removeItem('progress_test_1');
+        localStorage.removeItem('progress_test_1_checked');
+        location.reload();
+    }
+    
+    // Initial Load
+    renderQuiz();
+    loadProgress();
+
+    // Attach final event listeners
+    document.getElementById('checkBtn').addEventListener('click', checkAnswers);
+    document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+
+</script>
+
+</body>
+</html>
